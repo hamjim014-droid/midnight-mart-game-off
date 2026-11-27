@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b25">
+<meta name="description" content="零点便利店，一局 20 秒的货架反应小游戏。">
+<title>零点便利店 · 网页 Toy</title>
+<style>
+:root{color-scheme:dark;--bg:#101b25;--ink:#091119;--paper:#f8f2de;--sub:#9cafb8;--line:#344b59;--cyan:#91f0d5;--yellow:#ffe26b;--panel:#182a36;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;color:var(--paper);min-height:100dvh;background-color:var(--bg);background-image:linear-gradient(#b2ddf009 1px,transparent 1px),linear-gradient(90deg,#b2ddf009 1px,transparent 1px),radial-gradient(ellipse at 75% 20%,#1b3846,transparent 62%);background-size:28px 28px,28px 28px,100% 100%}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid white;outline-offset:4px}
+.wrap{max-width:1120px;margin:auto;padding:28px 36px 28px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:18px}
+.brand{display:flex;gap:11px;align-items:center;font:700 13px ui-monospace,monospace;letter-spacing:.12em;color:var(--cyan)}
+.mark{display:grid;place-items:center;width:27px;height:27px;border:1px solid var(--cyan);background:#213d45;letter-spacing:0}
+.sound{color:var(--paper);background:var(--panel);padding:7px 11px;border:1px solid var(--line);border-radius:4px;font-size:14px}
+main{display:grid;grid-template-columns:minmax(240px,.77fr) minmax(0,1.35fr);gap:clamp(32px,6vw,86px);align-items:start;padding:48px 0 32px}
+.intro{padding-top:23px}
+h1{font-size:clamp(50px,6.3vw,84px);font-weight:950;line-height:1.05;letter-spacing:-.07em;margin:0;text-shadow:4px 4px var(--ink)}
+h1 span{display:block;color:var(--yellow)}
+.description{color:#c0cdd2;font-size:16px;line-height:1.75;margin:22px 0 30px}
+.ticket{background:var(--paper);color:#1b2932;padding:17px 18px 19px;box-shadow:5px 5px var(--ink);max-width:340px;border-radius:4px 4px 0 0;border-bottom:5px dotted var(--bg)}
+.ticket-head{display:flex;align-items:center;justify-content:space-between;gap:6px;padding-bottom:11px;border-bottom:1px dashed #87908b;font-size:14px;font-weight:800}
+.ticket-head span:last-child{font:700 13px ui-monospace,monospace;color:#4d605f}
+.ticket-info{display:flex;justify-content:space-between;align-items:center;margin:13px 0 15px;color:#364b53;font-size:14px}
+.ticket-info strong{color:#132532;font:800 22px ui-monospace,monospace}
+.start{width:100%;min-height:46px;background:var(--yellow);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px var(--ink);font-weight:900;border-radius:3px}
+.start:hover:not([aria-disabled="true"]){background:#fff0a5}
+.start:active:not([aria-disabled="true"]){transform:translate(2px,2px);box-shadow:1px 1px var(--ink)}
+.start[aria-disabled="true"]{cursor:default;background:#d8ddce;color:#44564e;box-shadow:none}
+.machine{border:2px solid #56727e;border-radius:13px;background:#12212c;overflow:hidden;box-shadow:8px 9px #090f16;padding:14px}
+.awning{height:15px;background:repeating-linear-gradient(110deg,#ff786f 0 22px,#f9efdb 22px 44px);border:2px solid var(--ink);border-radius:5px 5px 0 0;margin-bottom:12px}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.metric{padding:7px 12px;background:#091720;border:1px solid var(--line);border-radius:4px}
+.metric span{display:block;color:var(--sub);font-size:13px;margin-bottom:3px}
+.metric strong{font:800 clamp(23px,3vw,30px) ui-monospace,monospace;color:var(--cyan);font-variant-numeric:tabular-nums}
+.metric:first-child strong{color:var(--yellow)}
+.metric small{font:700 13px ui-monospace,monospace;color:var(--sub);margin-left:3px}
+.track{height:4px;background:#2d424e;margin:11px 0 7px;border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--yellow);transform-origin:left}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.product{position:relative;min-width:0;min-height:100px;user-select:none;touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 0 9px;color:#edf5e9;background:linear-gradient(#263d4a,#1e313d);border:1px solid #49616c;border-bottom:4px solid #405661;border-radius:5px}
+.product[aria-disabled="true"]{cursor:default}
+.product:hover:not([aria-disabled="true"]){border-color:#a8c9c9}
+.product .emoji{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:clamp(28px,4.7vw,49px);line-height:1.12;filter:drop-shadow(0 4px 1px #0911196b)}
+.product .name{font-size:13px;font-weight:700}
+.product kbd{position:absolute;top:5px;left:6px;color:#abc3c8;font:700 11px ui-monospace,monospace;border:1px solid #68808a;border-radius:3px;padding:1px 4px}
+.product.target{background:#ffe26b;color:#17252d;border-color:#fff0a5;border-bottom-color:#d49430;box-shadow:0 0 17px #ffe26b45;z-index:1}
+.product.target kbd{color:#12212c;border-color:#92742b}
+.product.hit{animation:hit .24s ease-out}
+.product.miss{animation:miss .26s ease-out}
+@keyframes hit{40%{background:#74d7b7;transform:scale(.94)}}
+@keyframes miss{40%{background:#ad4649;transform:translateX(3px)}}
+.message{min-height:20px;margin:12px 1px 0;text-align:center;color:var(--cyan);font-size:14px}
+footer{border-top:1px solid var(--line);padding-top:15px;color:var(--sub);font-size:14px;text-align:center}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:720px){.wrap{padding:16px 16px 20px}header{padding-bottom:12px}main{grid-template-columns:1fr;gap:20px;padding:19px 0 20px}.intro{padding:0;display:grid;grid-template-columns:1fr auto;align-items:end;gap:9px 12px}h1{font-size:clamp(35px,8vw,54px);line-height:1.06}h1 span{display:inline;margin-left:.08em}.description{grid-column:1/-1;grid-row:2;margin:0;font-size:14px}.description br{display:none}.ticket{padding:0;background:none;border:0;box-shadow:none;color:var(--paper);min-width:105px}.ticket-head,.ticket-info span{display:none}.ticket-info{margin:0 0 4px;justify-content:flex-end}.ticket-info strong{color:var(--cyan);font-size:14px}.ticket-info strong::before{content:"纪录 ";font-size:12px}.start{min-height:35px;padding:3px 8px;font-size:14px}.machine{padding:10px}.product{min-height:77px}.product .emoji{font-size:34px}.metric strong{font-size:24px}}
+@media(pointer:coarse){.product kbd{display:none}}
+@media(prefers-reduced-motion:reduce){.product{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true">✦</span> MIDNIGHT MART</div>
+  <button id="sound" class="sound" type="button" aria-pressed="false">音效关</button>
+</header>
+<main>
+  <section class="intro" aria-labelledby="title">
+    <h1 id="title">零点<span>便利店</span></h1>
+    <p class="description">你有 20 秒。点亮哪件，就拿哪件。<br>每次拿对都加分，连击越高，分数越多。</p>
+    <div class="ticket">
+      <div class="ticket-head"><span>夜班小票</span><span>00:00</span></div>
+      <div class="ticket-info"><span>本机最高分</span><strong id="best">0</strong></div>
+      <button class="start" id="start" type="button">开始上班</button>
+    </div>
+  </section>
+  <section class="machine" aria-label="便利店货架">
+    <div class="awning" aria-hidden="true"></div>
+    <div class="hud">
+      <div class="metric"><span>剩余时间</span><strong id="time">20.0</strong><small>秒</small></div>
+      <div class="metric"><span>得分</span><strong id="score">0</strong></div>
+      <div class="metric"><span>连击</span><strong id="combo">0</strong><small>次</small></div>
+    </div>
+    <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+    <div class="shelf" id="shelf"></div>
+    <p class="message" id="message" role="status">准备好后，点击「开始上班」</p>
+    <span class="sr-only" id="target-name" aria-live="polite"></span>
+  </section>
+</main>
+<footer id="controls">点击商品，或按商品左上角对应的 1–9</footer>
+</div>
+<script>
+'use strict';
+const duration = 20000;
+const items = [
+  ['🍙', '海苔饭团'], ['🥛', '全脂牛奶'], ['🍩', '草莓甜甜圈'],
+  ['🍜', '深夜拉面'], ['🧃', '鲜榨果汁'], ['🍮', '焦糖布丁'],
+  ['🥪', '火腿三明治'], ['🍫', '黑巧克力'], ['🍦', '香草雪糕']
+];
+const byId = id => document.getElementById(id);
+const start = byId('start');
+const sound = byId('sound');
+const time = byId('time');
+const scoreDisplay = byId('score');
+const comboDisplay = byId('combo');
+const bestDisplay = byId('best');
+const fill = byId('fill');
+const message = byId('message');
+const targetName = byId('target-name');
+const controls = byId('controls');
+if (matchMedia('(pointer: coarse)').matches) controls.textContent = '轻触亮起的商品即可得分';
+
+let best = 0;
+try {
+  best = Math.max(0, parseInt(localStorage.getItem('midnight-mart-best'), 10) || 0);
+} catch {}
+bestDisplay.textContent = best;
+let playing = false;
+let target = -1;
+let deadline = 0;
+let score = 0;
+let combo = 0;
+let muted = true;
+let audioContext;
+const products = items.map(([emoji, name], index) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'product';
+  button.setAttribute('aria-disabled', 'true');
+  button.setAttribute('aria-keyshortcuts', String(index + 1));
+  button.innerHTML = '<kbd aria-hidden="true">' + (index + 1) + '</kbd><span class="emoji" aria-hidden="true">' + emoji + '</span><span class="name">' + name + '</span>';
+  button.addEventListener('click', () => pick(index));
+  byId('shelf').append(button);
+  return button;
+});
+
+function tone(frequency, length) {
+  if (muted) return;
+  try {
+    audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+    const note = audioContext.createOscillator();
+    const volume = audioContext.createGain();
+    const now = audioContext.currentTime;
+    note.type = 'triangle';
+    note.frequency.value = frequency;
+    volume.gain.setValueAtTime(0.075, now);
+    volume.gain.exponentialRampToValueAtTime(0.001, now + length);
+    note.connect(volume).connect(audioContext.destination);
+    note.start(now);
+    note.stop(now + length);
+  } catch {}
+}
+
+function nextTarget() {
+  if (target >= 0) products[target].classList.remove('target');
+  const offset = 1 + Math.floor(Math.random() * (items.length - 1));
+  target = target < 0 ? Math.floor(Math.random() * items.length) : (target + offset) % items.length;
+  products[target].classList.add('target');
+  targetName.textContent = '请拿 ' + items[target][1] + '，按 ' + (target + 1);
+}
+
+function pick(index) {
+  if (!playing) return;
+  if (performance.now() >= deadline) {
+    finish();
+    return;
+  }
+  const button = products[index];
+  const correct = index === target;
+  const effect = correct ? 'hit' : 'miss';
+  button.classList.remove('hit', 'miss');
+  void button.offsetWidth;
+  button.classList.add(effect);
+  if (correct) {
+    combo += 1;
+    score += Math.min(5, combo);
+    tone(460 + Math.min(combo, 10) * 40, 0.12);
+    nextTarget();
+  } else {
+    combo = 0;
+    tone(145, 0.18);
+  }
+  scoreDisplay.textContent = score;
+  comboDisplay.textContent = combo;
+}
+
+function tick(now) {
+  if (!playing) return;
+  const left = Math.max(0, deadline - now);
+  time.textContent = (Math.ceil(left / 100) / 10).toFixed(1);
+  fill.style.transform = 'scaleX(' + left / duration + ')';
+  if (left === 0) finish();
+  else requestAnimationFrame(tick);
+}
+
+function finish() {
+  playing = false;
+  products[target].classList.remove('target');
+  target = -1;
+  targetName.textContent = '';
+  time.textContent = '0.0';
+  fill.style.transform = 'scaleX(0)';
+  products.forEach(button => button.setAttribute('aria-disabled', 'true'));
+  const record = score > best;
+  if (record) {
+    best = score;
+    bestDisplay.textContent = best;
+    try { localStorage.setItem('midnight-mart-best', String(best)); } catch {}
+  }
+  message.textContent = (record ? '刷新纪录！' : '打烊啦！') + '本轮得分 ' + score;
+  start.textContent = '再玩一局';
+  start.removeAttribute('aria-disabled');
+  tone(320, 0.25);
+  if (document.activeElement === document.body || products.includes(document.activeElement)) {
+    start.focus({preventScroll: true});
+  }
+}
+
+start.addEventListener('click', () => {
+  if (playing) return;
+  playing = true;
+  message.textContent = '拿走亮起的商品！';
+  score = combo = 0;
+  scoreDisplay.textContent = comboDisplay.textContent = '0';
+  time.textContent = '20.0';
+  fill.style.transform = 'scaleX(1)';
+  start.textContent = '营业中';
+  start.setAttribute('aria-disabled', 'true');
+  products.forEach(button => button.setAttribute('aria-disabled', 'false'));
+  nextTarget();
+  tone(390, 0.12);
+  deadline = performance.now() + duration;
+  requestAnimationFrame(tick);
+});
+
+sound.addEventListener('click', () => {
+  muted = !muted;
+  sound.textContent = muted ? '音效关' : '音效开';
+  sound.setAttribute('aria-pressed', String(!muted));
+  tone(540, 0.1);
+});
+
+document.addEventListener('keydown', event => {
+  if (playing && !event.altKey && !event.ctrlKey && !event.metaKey && /^[1-9]$/.test(event.key)) {
+    event.preventDefault();
+    if (!event.repeat) pick(Number(event.key) - 1);
+  }
+});
+</script>
+</body>
+</html>
